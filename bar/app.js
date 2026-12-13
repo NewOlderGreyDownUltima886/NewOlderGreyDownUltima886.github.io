@@ -1,3 +1,4 @@
+// app.js
 const app = {
     currentDrinkId: null,
     history: [],
@@ -104,6 +105,11 @@ const app = {
         this.showView('home');
     },
 
+    showHelp() {
+        // Добавляем текущий экран в историю, чтобы кнопка "Назад" вернула нас обратно
+        this.history.push(document.querySelector('.view.active').id.replace('view-', ''));
+        this.showView('help');
+    },
 
     setupHistory() {
         if (!window.history.state?.ttkApp) {
@@ -180,24 +186,34 @@ const app = {
         this.pendingSwipeDirection = null;
     },
     setupSwipe() {
-
-        return;
-
         let startX = 0, startY = 0, isSwiping = false;
+        
         document.addEventListener('touchstart', (e) => {
             const activeView = document.querySelector('.view.active');
+            // Не свайпаем на главной и не мешаем редактору
             if (!activeView || activeView.id === 'view-home' || e.target.closest('.visual-editor-panel') || e.target.closest('.garnish-tools')) return;
-            startX = e.touches[0].clientX; startY = e.touches[0].clientY; isSwiping = true;
+            
+            startX = e.touches[0].clientX; 
+            startY = e.touches[0].clientY; 
+            isSwiping = true;
         }, { passive: true });
         
         document.addEventListener('touchmove', (e) => {
             if (!isSwiping) return;
+            
             const diffX = e.touches[0].clientX - startX;
             const diffY = Math.abs(e.touches[0].clientY - startY);
+            
+            // Если движение по горизонтали больше 80px, а по вертикали меньше 50px
             if (diffY < 50 && (diffX > 80 || diffX < -80)) {
-                isSwiping = false; this.goBack(); 
+                isSwiping = false; 
+                
+                // Определяем направление: вправо (вызываем goBack с 'right') или влево ('left')
+                const direction = diffX > 0 ? 'right' : 'left';
+                this.goBack(true, false, direction); 
             }
         }, { passive: true });
+        
         document.addEventListener('touchend', () => { isSwiping = false; });
     },
 
@@ -232,8 +248,14 @@ const app = {
     handleSearch(query) {
         const catList = document.getElementById('category-list');
         const searchRes = document.getElementById('search-results');
+        const clearBtn = document.getElementById('search-clear-btn');
         if (!catList || !searchRes) return;
         
+        // Управляем видимостью крестика
+        if (clearBtn) {
+            clearBtn.style.display = query.trim() === '' ? 'none' : 'block';
+        }
+
         if (query.trim() === '') {
             catList.style.display = 'flex'; searchRes.style.display = 'none'; return;
         }
@@ -261,7 +283,18 @@ const app = {
 
     clearSearch() {
         const input = document.getElementById('search-input');
-        if (input) { input.value = ''; input.blur(); this.handleSearch(''); }
+        const clearBtn = document.getElementById('search-clear-btn');
+        
+        if (input) { 
+            input.value = ''; 
+            input.blur(); 
+            this.handleSearch(''); 
+        }
+        
+        // Принудительно скрываем крестик при очистке
+        if (clearBtn) {
+            clearBtn.style.display = 'none';
+        }
     },
 
     openCategory(catId, catName) {
