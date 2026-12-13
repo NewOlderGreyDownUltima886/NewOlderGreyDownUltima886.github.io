@@ -1,0 +1,24 @@
+{
+  "name": "Бар Хлебомяси",
+  "short_name": "Бар ХБМ",
+  "description": "Технологическая карта бара Хлебомяси",
+  "start_url": "/bar_hbm/", 
+  "scope": "/bar_hbm/",
+  "display": "standalone",
+  "background_color": "#0f0f13",
+  "theme_color": "#0f0f13",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
