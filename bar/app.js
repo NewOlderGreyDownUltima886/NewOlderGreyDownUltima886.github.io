@@ -1,6 +1,8 @@
 // app.js
 const app = {
     currentDrinkId: null,
+    currentCategoryId: null,
+    currentCategoryName: '',
     history: [],
     favorites: [],
     visual: { glass: 'rocks', color: '#dca16c', garnishes: [], ice: true, foam: false },
@@ -191,7 +193,13 @@ const app = {
         document.addEventListener('touchstart', (e) => {
             const activeView = document.querySelector('.view.active');
             // Не свайпаем на главной и не мешаем редактору
-            if (!activeView || activeView.id === 'view-home' || e.target.closest('.visual-editor-panel') || e.target.closest('.garnish-tools')) return;
+            if (
+                !activeView ||
+                activeView.id === 'view-home' ||
+                activeView.id === 'view-edit' ||
+                e.target.closest('.visual-editor-panel') ||
+                e.target.closest('.garnish-tools')
+            ) return;
             
             startX = e.touches[0].clientX; 
             startY = e.touches[0].clientY; 
@@ -218,14 +226,14 @@ const app = {
     },
 
     getVisualStateFor(id, glassName) {
-        // 1. Сначала ищем жестко заданные настройки в файле config.js
-        if (typeof cocktailVisuals !== 'undefined' && cocktailVisuals[id]) {
-            return JSON.parse(JSON.stringify(cocktailVisuals[id])); // Глубокая копия, чтобы не портить константу
-        }
-        
-        // 2. Если в конфиге нет, ищем в LocalStorage (на случай если вы настраивали локально и не экспортировали)
+        // 1. СНАЧАЛА ищем сохраненные настройки в браузере (то, что вы только что натыкали)
         const saved = localStorage.getItem(`ttk_visual_${id}`);
         if (saved) return JSON.parse(saved);
+
+        // 2. Если в браузере пусто, ищем жестко заданные настройки в файле config.js
+        if (typeof cocktailVisuals !== 'undefined' && cocktailVisuals[id]) {
+            return JSON.parse(JSON.stringify(cocktailVisuals[id])); 
+        }
 
         // 3. Если нигде нет, отдаем дефолт
         const glassId = this.getGlassId(glassName);
@@ -297,23 +305,44 @@ const app = {
         }
     },
 
+
     openCategory(catId, catName) {
+        this.currentCategoryId = catId;
+        this.currentCategoryName = catName;
+
         document.getElementById('category-title').textContent = catName;
-        const drinks = menuData.filter(d => d.category === catId);
-        
-        const grid = document.getElementById('drink-grid');
-        grid.innerHTML = drinks.map(d => {
-            const vs = this.getVisualStateFor(d.id, d.glass);
-            return `
-            <div class="drink-card" onclick="app.openDetail('${d.id}')">
-                <div class="drink-thumb">${this.generateSVG(vs)}</div>
-                <h4>${d.name}</h4>
-            </div>`;
-        }).join('');
-        
+
+        this.renderCategory();
+
         this.history.push('home');
         this.showView('category');
     },
+
+    renderCategory() {
+        if (!this.currentCategoryId) return;
+
+        const drinks = menuData.filter(
+            d => d.category === this.currentCategoryId
+        );
+
+        const grid = document.getElementById('drink-grid');
+
+        if (!grid) return;
+
+        grid.innerHTML = drinks.map(d => {
+            const vs = this.getVisualStateFor(d.id, d.glass);
+
+            return `
+                <div class="drink-card" onclick="app.openDetail('${d.id}')">
+                    <div class="drink-thumb">
+                        ${this.generateSVG(vs)}
+                    </div>
+                    <h4>${d.name}</h4>
+                </div>
+            `;
+        }).join('');
+    },
+
 
     openDetail(id) {
         this.currentDrinkId = id;
@@ -476,7 +505,7 @@ const app = {
                 <g class="garnish-wrapper ${isSelected ? 'selected-garnish' : ''}" 
                    data-index="${index}"
                    transform="translate(${item.x} ${item.y}) rotate(-15) scale(${item.scale})"
-                   style="cursor: ${this.isEditorOpen ? 'move' : 'default'}; pointer-events: ${this.isEditorOpen ? 'all' : 'none'};">
+                   style="cursor: move; pointer-events: all;">
                     ${this.getGarnishPath(item.id)}
                     <circle cx="20" cy="20" r="30" fill="transparent"/>
                     <circle cx="20" cy="20" r="30" stroke="#9663ff" stroke-width="2" stroke-dasharray="4" fill="none" class="${isSelected ? '' : 'hidden'}"/>
@@ -488,7 +517,7 @@ const app = {
         const zoom = vs.zoom || 100;
 
         return `
-        <svg viewBox="0 0 320 420" style="width: 100%; height: 100%; display: block; transform: scale(${zoom/100}); transition: transform 0.2s;">
+        <svg viewBox="0 0 320 420" style="width: 100%; height: 100%; display: block; transform: scale(${zoom / 100}); transform-origin: center center; transition: transform 0.1s;">
             <defs>
                 ${clipPath}
                 <linearGradient id="${liquidId}" x1="0" y1="0" x2="0" y2="1">
@@ -624,192 +653,322 @@ const app = {
 
 
     toggleLayers(isChecked) {
-        this.visual.layers = isChecked;
+        this.tempVisual.layers = isChecked;
         document.getElementById('v-layerSettings').style.display = isChecked ? 'flex' : 'none';
         
-        // Если включаем слои впервые, зададим дефолтные цвета
-        if (isChecked && (!this.visual.layerColors || this.visual.layerColors.length === 0)) {
-            this.visual.layerColors = ["#54271c", "#d9a04b", "#f1dfb0"];
-            document.getElementById('v-layer1').value = this.visual.layerColors[0];
-            document.getElementById('v-layer2').value = this.visual.layerColors[1];
-            document.getElementById('v-layer3').value = this.visual.layerColors[2];
+        if (isChecked && (!this.tempVisual.layerColors || this.tempVisual.layerColors.length === 0)) {
+            this.tempVisual.layerColors = ["#54271c", "#d9a04b", "#f1dfb0"];
         }
-        this.renderVisual();
+        
+        if (this.tempVisual.layerColors) {
+            document.getElementById('v-layer1').value = this.tempVisual.layerColors[0];
+            document.getElementById('v-layer2').value = this.tempVisual.layerColors[1];
+            document.getElementById('v-layer3').value = this.tempVisual.layerColors[2];
+        }
+        
+        this.renderEditorPreview();
     },
 
     updateLayerColor(index, color) {
-        if (!this.visual.layerColors) this.visual.layerColors = ["#54271c", "#d9a04b", "#f1dfb0"];
-        this.visual.layerColors[index] = color;
-        this.renderVisual();
+        if (!this.tempVisual.layerColors) this.tempVisual.layerColors = ["#54271c", "#d9a04b", "#f1dfb0"];
+        this.tempVisual.layerColors[index] = color;
+        this.renderEditorPreview();
     },
 
 
+
+
+
+
+    // 1. Открытие редактора
+    openEditor() {
+        // Глубокая копия текущих настроек во временный объект
+        this.tempVisual = JSON.parse(JSON.stringify(this.visual));
+        this.activeGarnishIndex = -1;
+        
+        this.history.push('detail');
+        this.showView('edit');
+
+        this.renderEditorPreview();
+        this.initVisualEditorUI();
+        
+        // Привязываем события Drag & Drop
+        setTimeout(() => this.initDragAndDrop(), 50);
+    },
+
+    // 2. Отмена редактирования (кнопка "Назад")
+    cancelEditor() {
+        this.goBack(); // Возвращаемся на экран detail
+    },
+
+    // 3. Сохранение и выход
+    saveVisualState() {
+        if (!this.tempVisual || !this.currentDrinkId) return;
+
+        // Сохраняем новую визуальную конфигурацию
+        this.visual = JSON.parse(JSON.stringify(this.tempVisual));
+
+        localStorage.setItem(
+            `ttk_visual_${this.currentDrinkId}`,
+            JSON.stringify(this.visual)
+        );
+
+        // Обновляем большое изображение
+        this.renderVisual();
+
+        // Обновляем карточки категории
+        this.renderCategory();
+
+        // Обновляем избранное
+        this.renderFavorites();
+
+        // Обновляем результаты поиска
+        const searchInput = document.getElementById('search-input');
+
+        if (searchInput && searchInput.value.trim()) {
+            this.handleSearch(searchInput.value);
+        }
+
+        // Возвращаемся к коктейлю
+        this.goBack();
+    },
+
+
+    // 4. Отрисовка превью в редакторе
+    renderEditorPreview() {
+        const container = document.getElementById('editor-preview');
+
+        if (!container || !this.tempVisual) return;
+
+        container.innerHTML = this.generateSVG(this.tempVisual);
+
+        // Каждый новый SVG получает собственные обработчики
+        this.initDragAndDrop();
+    },
+            
+
+    // 5. Обновляем updateVisual (теперь работаем с tempVisual)
+    updateVisual(key, value) {
+        this.tempVisual[key] = value;
+        this.renderEditorPreview();
+    },
+    
+    // 6. Обновляем toggleGarnish
+    toggleGarnish(id) {
+        const idx = this.tempVisual.garnishes.findIndex(g => g.id === id);
+        if (idx > -1) {
+            this.tempVisual.garnishes.splice(idx, 1);
+            if(this.activeGarnishIndex === idx) this.activeGarnishIndex = -1;
+        } else {
+            const g = this.glasses[this.tempVisual.glass];
+            this.tempVisual.garnishes.push({ id: id, x: g.garnish[0] - 20, y: g.garnish[1] - 10, scale: 1.5 });
+            this.activeGarnishIndex = this.tempVisual.garnishes.length - 1;
+        }
+        this.renderEditorPreview();
+        this.initVisualEditorUI();
+        if (this.activeGarnishIndex !== -1) {
+            this.showGarnishTools();
+        } else {
+            const tools = document.getElementById('garnishTools');
+            if (tools) tools.style.display = 'none';
+        }
+    },
+
+    // 7. Обновляем инициализацию UI (берем данные из tempVisual)
     initVisualEditorUI() {
-        // 1. Посуда
         document.getElementById('v-glassPicker').innerHTML = Object.entries(this.glasses).map(([id, g]) => `
-            <button class="v-btn ${this.visual.glass === id ? 'active' : ''}" onclick="app.updateVisual('glass', '${id}'); app.initVisualEditorUI();">${g.name}</button>
+            <button class="v-btn ${this.tempVisual.glass === id ? 'active' : ''}" onclick="app.updateVisual('glass', '${id}'); app.initVisualEditorUI();">${g.name}</button>
         `).join('');
 
-        // 2. Цвета (с добавлением кастомного)
         const colors = ["#f6d15a","#e75b5b","#58a9e8","#8bdb70","#592b1c","#dca16c","#eee9df","#b47ce0","#ef8b38","#c94f91","#4dc9b2","#6074cc"];
         let colorsHTML = colors.map(c => `
-            <div class="v-color ${this.visual.color === c ? 'active' : ''}" style="background:${c}" onclick="app.updateVisual('color', '${c}'); app.initVisualEditorUI();"></div>
+            <div class="v-color ${this.tempVisual.color === c ? 'active' : ''}" style="background:${c}" onclick="app.updateVisual('color', '${c}'); app.initVisualEditorUI();"></div>
         `).join('');
         
         colorsHTML += `
-            <div class="v-color-custom ${!colors.includes(this.visual.color) ? 'active' : ''}" style="position: relative; overflow: hidden; border-radius: 50%; width: 36px; height: 36px; border: 2px solid white; background: ${colors.includes(this.visual.color) ? 'transparent' : this.visual.color}; display: flex; justify-content: center; align-items: center; cursor: pointer;">
-                <input type="color" value="${this.visual.color}" style="position: absolute; width: 200%; height: 200%; opacity: 0; cursor: pointer;" oninput="app.updateVisual('color', this.value); app.initVisualEditorUI();">
+            <div class="v-color-custom ${!colors.includes(this.tempVisual.color) ? 'active' : ''}" style="position: relative; overflow: hidden; border-radius: 50%; width: 36px; height: 36px; border: 2px solid white; background: ${colors.includes(this.tempVisual.color) ? 'transparent' : this.tempVisual.color}; display: flex; justify-content: center; align-items: center; cursor: pointer;">
+                <input type="color" value="${this.tempVisual.color}" style="position: absolute; width: 200%; height: 200%; opacity: 0; cursor: pointer;" oninput="app.updateVisual('color', this.value); app.initVisualEditorUI();">
                 <span style="pointer-events: none; font-size: 16px;">🎨</span>
             </div>
         `;
         document.getElementById('v-colorPicker').innerHTML = colorsHTML;
 
-        // 3. Гарниры
         const garnishes = { lemon:"Лимон", lime:"Лайм", orange:"Апельсин", straw:"Трубочка", bamboo:"Бамбук", flag:"Флажок", oreo:"Oreo" };
         document.getElementById('v-garnishPicker').innerHTML = Object.entries(garnishes).map(([id, name]) => {
-            const has = this.visual.garnishes.some(g => g.id === id);
+            const has = this.tempVisual.garnishes.some(g => g.id === id);
             return `<button class="v-btn ${has ? 'active' : ''}" onclick="app.toggleGarnish('${id}')">${name}</button>`;
         }).join('');
 
-        // 4. Чекбоксы (Лёд, Пенка, Слои)
-        document.getElementById('v-iceToggle').checked = this.visual.ice;
-        document.getElementById('v-foamToggle').checked = this.visual.foam;
-        document.getElementById('v-rimSelect').value = this.visual.rim || 'none';
-        document.getElementById('v-zoomSlider').value = this.visual.zoom || 100;
+        document.getElementById('v-iceToggle').checked = this.tempVisual.ice;
+        document.getElementById('v-foamToggle').checked = this.tempVisual.foam;
+        document.getElementById('v-rimSelect').value = this.tempVisual.rim || 'none';
+        document.getElementById('v-zoomSlider').value = this.tempVisual.zoom || 100;
 
-        // Восстанавливаем UI для слоев, если они были включены
         const layersToggle = document.getElementById('v-layersToggle');
         const layerSettings = document.getElementById('v-layerSettings');
-        
         if (layersToggle && layerSettings) {
-            layersToggle.checked = this.visual.layers || false;
-            layerSettings.style.display = this.visual.layers ? 'block' : 'none';
-            
-            if (this.visual.layers) {
-                document.getElementById('v-layer1').value = this.visual.layerColors[0];
-                document.getElementById('v-layer2').value = this.visual.layerColors[1];
-                document.getElementById('v-layer3').value = this.visual.layerColors[2];
+            layersToggle.checked = this.tempVisual.layers || false;
+            layerSettings.style.display = this.tempVisual.layers ? 'flex' : 'none';
+            if (this.tempVisual.layers) {
+                document.getElementById('v-layer1').value = this.tempVisual.layerColors[0];
+                document.getElementById('v-layer2').value = this.tempVisual.layerColors[1];
+                document.getElementById('v-layer3').value = this.tempVisual.layerColors[2];
             }
         }
     },
 
-    updateVisual(key, value) {
-        this.visual[key] = value;
-        this.renderVisual();
-    },
 
-    toggleGarnish(id) {
-        const idx = this.visual.garnishes.findIndex(g => g.id === id);
-        if (idx > -1) {
-            this.visual.garnishes.splice(idx, 1);
-            if(this.activeGarnishIndex === idx) this.activeGarnishIndex = -1;
-        } else {
-            const g = this.glasses[this.visual.glass];
-            this.visual.garnishes.push({ id: id, x: g.garnish[0] - 20, y: g.garnish[1] - 10, scale: 1.5 });
-            this.activeGarnishIndex = this.visual.garnishes.length - 1;
-        }
-        this.renderVisual();
-        this.initVisualEditorUI();
-    },
-
-    saveVisualState() {
-        localStorage.setItem(`ttk_visual_${this.currentDrinkId}`, JSON.stringify(this.visual));
-        this.toggleVisualEditor();
-    },
 
 
     initDragAndDrop() {
-        const svg = document.querySelector('#generator-preview svg');
-        if(!svg) return;
+        const svg = document.querySelector('#editor-preview svg');
+        if (!svg) return;
 
         let dragIdx = -1;
-        let startX, startY, initialX, initialY;
+        let startX = 0;
+        let startY = 0;
+        let initialX = 0;
+        let initialY = 0;
         let isDragging = false;
 
+        // Точные координаты с учётом масштаба SVG
         const getCoords = (e) => {
-            const rect = svg.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            const zoom = (this.visual.zoom || 100) / 100;
-            return { 
-                x: ((clientX - rect.left) / rect.width) * 320 / zoom, 
-                y: ((clientY - rect.top) / rect.height) * 420 / zoom 
+            const point = svg.createSVGPoint();
+
+            point.x = e.clientX;
+            point.y = e.clientY;
+
+            const matrix = svg.getScreenCTM();
+            if (!matrix) return { x: 0, y: 0 };
+
+            const coords = point.matrixTransform(matrix.inverse());
+
+            return {
+                x: coords.x,
+                y: coords.y
             };
         };
 
-        svg.addEventListener("pointerdown", (e) => {
-            // ПРОВЕРКА: Работает только если открыт редактор
-            const panel = document.getElementById('visualEditorPanel');
-            if (!panel.classList.contains('active')) return;
-
+        svg.addEventListener('pointerdown', (e) => {
             const wrapper = e.target.closest('.garnish-wrapper');
+
             if (!wrapper) {
                 if (this.activeGarnishIndex !== -1) {
                     this.activeGarnishIndex = -1;
-                    this.renderVisual();
+
+                    const tools = document.getElementById('garnishTools');
+                    if (tools) tools.style.display = 'none';
+
+                    this.renderEditorPreview();
                 }
                 return;
             }
-            
+
             e.preventDefault();
-            dragIdx = parseInt(wrapper.dataset.index);
+
+            dragIdx = Number(wrapper.dataset.index);
+
+            if (!this.tempVisual.garnishes[dragIdx]) return;
+
             this.activeGarnishIndex = dragIdx;
-            
-            this.showGarnishTools();
-            svg.querySelectorAll('.garnish-wrapper circle:last-child').forEach(c => c.classList.add('hidden'));
-            wrapper.querySelector('circle:last-child').classList.remove('hidden');
+
+            const item = this.tempVisual.garnishes[dragIdx];
+
+            initialX = item.x;
+            initialY = item.y;
 
             const coords = getCoords(e);
-            startX = coords.x; startY = coords.y;
-            initialX = this.visual.garnishes[dragIdx].x;
-            initialY = this.visual.garnishes[dragIdx].y;
+
+            startX = coords.x;
+            startY = coords.y;
+
             isDragging = true;
+
+            this.showGarnishTools();
 
             svg.setPointerCapture(e.pointerId);
         });
 
-        svg.addEventListener("pointermove", (e) => {
-            if (!isDragging) return;
-            e.preventDefault();
-            const coords = getCoords(e);
-            this.visual.garnishes[dragIdx].x = initialX + (coords.x - startX);
-            this.visual.garnishes[dragIdx].y = initialY + (coords.y - startY);
+        svg.addEventListener('pointermove', (e) => {
+            if (!isDragging || dragIdx < 0) return;
 
-            const wrapper = svg.querySelector(`.garnish-wrapper[data-index="${dragIdx}"]`);
-            if(wrapper) {
-                const item = this.visual.garnishes[dragIdx];
-                wrapper.setAttribute("transform", `translate(${item.x} ${item.y}) rotate(-15) scale(${item.scale})`);
+            e.preventDefault();
+
+            const coords = getCoords(e);
+
+            const item = this.tempVisual.garnishes[dragIdx];
+            if (!item) return;
+
+            item.x = initialX + (coords.x - startX);
+            item.y = initialY + (coords.y - startY);
+
+            const wrapper = svg.querySelector(
+                `.garnish-wrapper[data-index="${dragIdx}"]`
+            );
+
+            if (wrapper) {
+                wrapper.setAttribute(
+                    'transform',
+                    `translate(${item.x} ${item.y}) rotate(-15) scale(${item.scale})`
+                );
             }
         });
 
-        svg.addEventListener("pointerup", (e) => {
+        const stopDragging = (e) => {
             isDragging = false;
-            svg.releasePointerCapture(e.pointerId);
-        });
-        svg.addEventListener("pointercancel", (e) => {
-            isDragging = false;
-            svg.releasePointerCapture(e.pointerId);
-        });
+            dragIdx = -1;
+
+            if (svg.hasPointerCapture(e.pointerId)) {
+                svg.releasePointerCapture(e.pointerId);
+            }
+        };
+
+        svg.addEventListener('pointerup', stopDragging);
+        svg.addEventListener('pointercancel', stopDragging);
     },
+
+
+
 
     // Выносим показ панели в отдельную функцию
     showGarnishTools() {
+        const item = this.tempVisual?.garnishes?.[this.activeGarnishIndex];
+
+        if (!item) return;
+
         let tools = document.getElementById('garnishTools');
+
         if (!tools) {
             tools = document.createElement('div');
+
             tools.id = 'garnishTools';
             tools.className = 'garnish-tools';
+
             tools.innerHTML = `
                 <label>Размер:</label>
-                <input type="range" id="garnishScaleInput" min="0.5" max="5" step="0.1" value="${this.visual.garnishes[this.activeGarnishIndex].scale}" oninput="app.updateGarnishScale(this.value)">
-                <button onclick="app.deleteActiveGarnish()" style="background:rgba(255,75,75,0.2); color:#ff6b6b; border:1px solid rgba(255,75,75,0.4); border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;">Удалить</button>
+
+                <input
+                    type="range"
+                    id="garnishScaleInput"
+                    min="0.3"
+                    max="5"
+                    step="0.1"
+                    oninput="app.updateGarnishScale(this.value)"
+                >
+
+                <button onclick="app.deleteActiveGarnish()">
+                    Удалить
+                </button>
             `;
-            document.querySelector('.detail-hero').appendChild(tools);
-        } else {
-            tools.style.display = 'flex';
-            document.getElementById('garnishScaleInput').value = this.visual.garnishes[this.activeGarnishIndex].scale;
+
+            document.querySelector('.editor-preview').appendChild(tools);
         }
+
+        tools.style.display = 'flex';
+
+        document.getElementById('garnishScaleInput').value = item.scale;
     },
+
 
 
 
@@ -817,23 +976,39 @@ const app = {
 
     // Функция обновления шкалы (замените)
     updateGarnishScale(val) {
-        if (this.activeGarnishIndex >= 0) {
-            this.visual.garnishes[this.activeGarnishIndex].scale = parseFloat(val);
-            const svg = document.querySelector('#generator-preview svg');
-            const wrapper = svg.querySelector(`.garnish-wrapper[data-index="${this.activeGarnishIndex}"]`);
-            if(wrapper) {
-                const item = this.visual.garnishes[this.activeGarnishIndex];
-                wrapper.setAttribute("transform", `translate(${item.x} ${item.y}) rotate(-15) scale(${item.scale})`);
-            }
+        const index = this.activeGarnishIndex;
+
+        if (index < 0 || !this.tempVisual?.garnishes[index]) return;
+
+        const item = this.tempVisual.garnishes[index];
+
+        item.scale = parseFloat(val);
+
+        const svg = document.querySelector('#editor-preview svg');
+
+        if (!svg) return;
+
+        const wrapper = svg.querySelector(
+            `.garnish-wrapper[data-index="${index}"]`
+        );
+
+        if (wrapper) {
+            wrapper.setAttribute(
+                'transform',
+                `translate(${item.x} ${item.y}) rotate(-15) scale(${item.scale})`
+            );
         }
     },
 
+
     deleteActiveGarnish() {
         if (this.activeGarnishIndex >= 0) {
-            this.visual.garnishes.splice(this.activeGarnishIndex, 1);
+            this.tempVisual.garnishes.splice(this.activeGarnishIndex, 1);
             this.activeGarnishIndex = -1;
-            this.renderVisual();
+            this.renderEditorPreview();
             this.initVisualEditorUI();
+            const tools = document.getElementById('garnishTools');
+            if (tools) tools.style.display = 'none';
         }
     },
 
