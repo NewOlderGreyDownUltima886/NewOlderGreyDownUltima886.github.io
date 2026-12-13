@@ -339,9 +339,25 @@ const app = {
         document.getElementById('detail-method').textContent = drink.method;
 
         const list = document.getElementById('ingredients-list');
-        list.innerHTML = drink.ingredients.map(ing => `
+        
+        let html = '';
+
+        // 1. ВЫВОДИМ ИНГРЕДИЕНТЫ
+        html += drink.ingredients.map(ing => `
             <li><span>${ing.name}</span> <span><b>${ing.amount}</b> ${ing.unit}</span></li>
         `).join('');
+
+
+        // 2. ВЫВОДИМ ОПИСАНИЕ (СПОСОБ ПРИГОТОВЛЕНИЯ / ПОДАЧА), ЕСЛИ ОНО ЕСТЬ
+        if (drink.serving) {
+            html += `
+                <li style="display: block; border-bottom: none; padding-bottom: 20px;">
+                    <h3>Метод приготовления</h3>
+                    <p style="font-size: 14px; line-height: 1.4; color: var(--text-main);">${drink.serving}</p>
+                </li>
+            `;
+        }
+        list.innerHTML = html;
 
         const favBtn = document.getElementById('fav-btn');
         const isFav = this.favorites.includes(drink.id);
