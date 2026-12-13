@@ -1,7 +1,7 @@
 {
-  "name": "Бар ТТК",
-  "short_name": "Бар",
-  "description": "Технологические карты бара",
+  "name": "Бар лентяйки",
+  "short_name": "Бар ЛНТ",
+  "description": "Технологическая карта бара Лентяйки",
   "start_url": "/bar/", 
   "scope": "/bar/",
   "display": "standalone",

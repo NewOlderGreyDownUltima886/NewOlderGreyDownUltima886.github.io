@@ -1,10 +1,11 @@
+<!-- // index.html -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f0f13">
-    <title>ТТК Бармена</title>
+    <title>Бар ЛНТ</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="icons/icon-192.png">
@@ -14,16 +15,44 @@
     <main class="views-container">
     <!-- Экран 1: Главная -->
     <div id="view-home" class="view active">
-        <header>
-            <h1>Коктейли</h1>
-            <p>ТТК • Рецепты • Генератор</p>
+        <header style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h1 style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    Бар 
+                    <span style="background: #facc15; color: #000; padding: 2px 12px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: 1px; transform: rotate(-2deg); box-shadow: 2px 2px 0px rgba(0,0,0,0.5);">
+                        ЛЕНТЯЙКА
+                    </span>
+                </h1>
+                <p>С любовью от Восхода!</p>
+            </div>
+            <button class="help-btn" onclick="app.showHelp()">?</button>
         </header>
+        
         <div class="search-container">
-            <input type="text" id="search-input" placeholder="Поиск по названию или ингредиенту..." oninput="app.handleSearch(this.value)" onkeydown="if(event.key === 'Enter') this.blur();" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="cocktail_search" enterkeyhint="search">
-            <button type="button" class="search-clear" onclick="app.clearSearch()">×</button>
+            <input type="text" id="search-input" placeholder="Введите название/ингредиент..." oninput="app.handleSearch(this.value)" onkeydown="if(event.key === 'Enter') this.blur();" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="cocktail_search" enterkeyhint="search">
+            <button type="button" class="search-clear" id="search-clear-btn" style="display: none;" onclick="app.clearSearch()">×</button>
         </div>
         <div class="category-list" id="category-list"></div>
         <div class="drink-grid" id="search-results" style="display: none;"></div>
+    </div>
+
+    <!-- Экран 5: Помощь (Справка) -->
+    <div id="view-help" class="view">
+        <div class="help-content">
+            <h2>Справка по ТТК</h2>
+            
+            <!-- <h3>Что умеет это приложение?</h3> -->
+            <ul>
+                <li><b>База рецептов:</b> Все технологические карты разбиты по категориям (шоты, классика, авторские миксы).</li>
+                <li><b>Поиск по ингредиентам:</b> Ищет не только по названию коктейля, но и по ингредиентам. Введите "Трипл", и приложение покажет все напитки с Трипл Секом.</li>
+                <li><b>Визуализатор:</b> Внутри каждой карточки есть кнопка "Настроить". Вы можете изменить цвет жидкости, выбрать другой бокал, добавить лед, пенку или гарнир (лимон, трубочка, флажок и т.д.).</li>
+                <li><b>Избранное:</b> Отмечайте сердечком часто используемые напитки, чтобы они всегда были под рукой.</li>
+                <li><b>Офлайн-режим:</b> Приложение можно установить как приложение (особенно через браузер Chrome), оно будет работать без интернета.</li>
+                <li><b>Как вернуться назад:</b> Вы можете нажать системную кнопку «Назад» на телефоне или просто смахнуть экран пальцем слева направо.</li>
+            </ul>
+            
+            <button class="main-btn" style="margin-top: 20px;" onclick="app.goBack()">Вернуться</button>
+        </div>
     </div>
 
     <!-- Экран 2: Список напитков в категории -->
