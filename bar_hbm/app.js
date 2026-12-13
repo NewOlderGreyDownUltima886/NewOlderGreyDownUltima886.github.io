@@ -27,7 +27,46 @@ const app = {
         }
         this.setupHistory();
         this.setupSwipe();
+        this.initInstallButton();
     },
+
+    deferredInstallPrompt: null,
+
+
+    initInstallButton() {
+        const installBtn = document.getElementById('installBtn');
+        if (!installBtn) return;
+
+        installBtn.hidden = true;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+
+            this.deferredInstallPrompt = e;
+            installBtn.hidden = false;
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!this.deferredInstallPrompt) return;
+
+            this.deferredInstallPrompt.prompt();
+
+            const result = await this.deferredInstallPrompt.userChoice;
+
+            if (result.outcome === 'accepted') {
+                installBtn.hidden = true;
+            }
+
+            this.deferredInstallPrompt = null;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installBtn.hidden = true;
+            this.deferredInstallPrompt = null;
+        });
+    },
+
+
 
     loadData() {
         this.favorites = JSON.parse(localStorage.getItem('ttk_favorites')) || [];
