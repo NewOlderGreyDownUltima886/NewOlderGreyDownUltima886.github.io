@@ -750,7 +750,7 @@ header p {
 
 /* Для перетаскивания */
 #generator-preview svg { touch-action: none; }
-.selected-garnish circle { fill: rgba(150, 99, 255, 0.1); }
+/* .selected-garnish circle { fill: rgba(150, 99, 255, 0.1); } */
 
 
 

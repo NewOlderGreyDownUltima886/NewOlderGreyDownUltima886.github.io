@@ -663,13 +663,152 @@ const app = {
     },
 
     getGarnishPath(id) {
-        if (id === "lemon") return `<path d="M0 19 Q28 -11 57 19 Q28 47 0 19Z" fill="#f5a52d" stroke="#c47720" stroke-width="2"/><path d="M5 19 Q28 -4 52 19 Q28 40 5 19Z" fill="#ffe28a" stroke="#fff" stroke-opacity=".5"/><path d="M28 3 V35 M12 11 L21 19 M44 11 L35 19" stroke="#c47720" stroke-width="1.7" fill="none"/><path d="M28 5 L28 33 M8 19 H49" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
-        if (id === "lime") return `<path d="M0 19 Q28 -11 57 19 Q28 47 0 19Z" fill="#79bd48" stroke="#3d8539" stroke-width="2"/><path d="M5 19 Q28 -4 52 19 Q28 40 5 19Z" fill="#b8e889" stroke="#fff" stroke-opacity=".5"/><path d="M28 3 V35 M12 11 L21 19 M44 11 L35 19" stroke="#3d8539" stroke-width="1.7" fill="none"/><path d="M28 5 L28 33 M8 19 H49" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
-        if (id === "orange") return `<circle cx="22" cy="22" r="21" fill="#e98722" stroke="#ad5919" stroke-width="2"/><circle cx="22" cy="22" r="17" fill="#ffc65e"/><circle cx="22" cy="22" r="3" fill="#fff1b4"/>`;
-        if (id === "oreo") return `<circle cx="22" cy="22" r="21" fill="#171414" stroke="#57504c" stroke-width="2"/><circle cx="22" cy="22" r="16" fill="#282322" stroke="#70615a"/><circle cx="22" cy="22" r="10" fill="#f3e9d7"/><circle cx="22" cy="22" r="6" fill="#292322"/>`;
-        if (id === "bamboo") return `<path d="M0 0 Q-10 -45 4 -100 Q15 -155 5 -205 Q38 -170 30 -120 Q25 -65 0 0Z" fill="#3f983c" stroke="#286b30" stroke-width="2"/><path d="M0 0 Q20 -90 5 -205" stroke="#a5d76b" stroke-width="2.4" fill="none"/>`;
-        if (id === "straw") return `<path d="M0 0 L60 -155" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/><path d="M1 0 L61 -155" stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"/><path d="M-1 0 L59 -155" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>`;
-        if (id === "flag") return `<path d="M0 0 L0 -125" stroke="#c9a96c" stroke-width="3"/><path d="M2 -125 Q25 -115 52 -120 L48 -90 Q24 -94 2 -83Z" fill="#e94555" stroke="#a52b3b" stroke-width="1.5"/>`;
+        // Лимон — долька
+        if (id === "lemon") return `
+            <path d="M0 19 Q28 -11 57 19 Q28 47 0 19Z"
+                fill="#f5a52d" stroke="#c47720" stroke-width="2"/>
+            <path d="M5 19 Q28 -4 52 19 Q28 40 5 19Z"
+                fill="#ffe28a" stroke="#fff" stroke-opacity=".5"/>
+            <path d="M28 3 V35 M12 11 L21 19 M44 11 L35 19"
+                stroke="#c47720" stroke-width="1.7" fill="none"/>
+            <path d="M28 5 L28 33 M8 19 H49"
+                stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+        `;
+
+        // Лайм — долька
+        if (id === "lime") return `
+            <path d="M0 19 Q28 -11 57 19 Q28 47 0 19Z"
+                fill="#79bd48" stroke="#3d8539" stroke-width="2"/>
+            <path d="M5 19 Q28 -4 52 19 Q28 40 5 19Z"
+                fill="#b8e889" stroke="#fff" stroke-opacity=".5"/>
+            <path d="M28 3 V35 M12 11 L21 19 M44 11 L35 19"
+                stroke="#3d8539" stroke-width="1.7" fill="none"/>
+            <path d="M28 5 L28 33 M8 19 H49"
+                stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+        `;
+
+        // Апельсин — долька, как лимон
+        if (id === "orange") return `
+            <path d="M0 19 Q28 -11 57 19 Q28 47 0 19Z"
+                fill="#ed861f" stroke="#a95016" stroke-width="2"/>
+            <path d="M5 19 Q28 -4 52 19 Q28 40 5 19Z"
+                fill="#ffc15a" stroke="#fff" stroke-opacity=".6"/>
+            <path d="M28 3 V35 M12 11 L21 19 M44 11 L35 19"
+                stroke="#d9791d" stroke-width="1.7" fill="none"/>
+            <path d="M28 5 L28 33 M8 19 H49"
+                stroke="#fff8d9" stroke-opacity=".65" stroke-width="1.2"/>
+        `;
+
+        // Яблоко — зелёная долька
+        if (id === "apple") return `
+            <path d="M0 19 Q28 -11 57 19 Q28 47 0 19Z"
+                fill="#4d9b35" stroke="#286b27" stroke-width="2"/>
+            <path d="M5 19 Q28 -4 52 19 Q28 40 5 19Z"
+                fill="#c8e88a" stroke="#f1ffd7" stroke-width="1"/>
+            <path d="M28 3 V35 M12 11 L21 19 M44 11 L35 19"
+                stroke="#75a943" stroke-width="1.5" fill="none"/>
+            <path d="M8 19 Q28 3 48 19"
+                stroke="#fff" stroke-opacity=".45" stroke-width="1.5" fill="none"/>
+        `;
+
+        // Вишня
+        if (id === "cherry") return `
+            <path d="M22 25 Q17 1 36 -5"
+                stroke="#477c37" stroke-width="2.5" fill="none"/>
+            <path d="M36 -5 Q43 -9 48 -5"
+                stroke="#477c37" stroke-width="2" fill="none"/>
+            <circle cx="21" cy="31" r="13"
+                fill="#c51e38" stroke="#81152b" stroke-width="2"/>
+            <ellipse cx="17" cy="26" rx="4" ry="6"
+                fill="#ff9aaa" opacity=".7"/>
+        `;
+
+        // Ананас — треугольная долька
+        if (id === "pineapple") return `
+            <path d="M2 42 L54 5 L49 48Z"
+                fill="#eebd36" stroke="#a87520" stroke-width="2"/>
+            <path d="M7 38 L48 10 L44 43Z"
+                fill="#ffdc68"/>
+            <path d="M15 33 L21 35 M25 25 L31 28 M36 17 L41 20"
+                stroke="#fff0a0" stroke-width="2" fill="none"/>
+            <path d="M2 42 L54 5"
+                stroke="#a87520" stroke-width="3"/>
+        `;
+
+        // Огурец — кружок
+        if (id === "cucumber") return `
+            <circle cx="27" cy="22" r="22"
+                fill="#3f8d3c" stroke="#245f2d" stroke-width="2"/>
+            <circle cx="27" cy="22" r="17"
+                fill="#b8d982" stroke="#e1f1b6" stroke-width="2"/>
+            <circle cx="27" cy="22" r="3" fill="#e9f4c8"/>
+            <g fill="#668e42">
+                <ellipse cx="27" cy="10" rx="2" ry="4"/>
+                <ellipse cx="38" cy="18" rx="2" ry="4" transform="rotate(70 38 18)"/>
+                <ellipse cx="34" cy="34" rx="2" ry="4" transform="rotate(140 34 34)"/>
+                <ellipse cx="17" cy="31" rx="2" ry="4" transform="rotate(220 17 31)"/>
+                <ellipse cx="15" cy="17" rx="2" ry="4" transform="rotate(290 15 17)"/>
+            </g>
+        `;
+
+        // Грейпфрут — половина кружка
+        if (id === "grapefruit") return `
+            <path d="M3 25 A24 24 0 0 1 51 25 L3 25Z"
+                fill="#d96b65" stroke="#a64443" stroke-width="2"/>
+            <path d="M8 24 A19 19 0 0 1 46 24Z"
+                fill="#ffb0a0" stroke="#ffe0cf" stroke-width="1.5"/>
+            <path d="M27 6 V24 M10 24 H44 M15 11 L27 24 L39 11"
+                stroke="#fff0df" stroke-width="1.5" fill="none"/>
+        `;
+
+        // Оливка
+        if (id === "olive") return `
+            <ellipse cx="27" cy="22" rx="13" ry="19"
+                transform="rotate(-28 27 22)"
+                fill="#718b35" stroke="#435923" stroke-width="2"/>
+            <ellipse cx="23" cy="16" rx="4" ry="8"
+                transform="rotate(-28 23 16)"
+                fill="#b4c96b" opacity=".75"/>
+            <circle cx="29" cy="24" r="5" fill="#9a4930"/>
+        `;
+
+        // Oreo
+        if (id === "oreo") return `
+            <circle cx="22" cy="22" r="21"
+                fill="#171414" stroke="#57504c" stroke-width="2"/>
+            <circle cx="22" cy="22" r="16"
+                fill="#282322" stroke="#70615a"/>
+            <circle cx="22" cy="22" r="10" fill="#f3e9d7"/>
+            <circle cx="22" cy="22" r="6" fill="#292322"/>
+        `;
+
+        // Бамбук
+        if (id === "bamboo") return `
+            <path d="M0 0 Q-10 -45 4 -100 Q15 -155 5 -205 Q38 -170 30 -120 Q25 -65 0 0Z"
+                fill="#3f983c" stroke="#286b30" stroke-width="2"/>
+            <path d="M0 0 Q20 -90 5 -205"
+                stroke="#a5d76b" stroke-width="2.4" fill="none"/>
+        `;
+
+        // Трубочка
+        if (id === "straw") return `
+            <path d="M0 0 L60 -155"
+                stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+            <path d="M1 0 L61 -155"
+                stroke="#4a4a4a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M-1 0 L59 -155"
+                stroke="#fff" stroke-width="1.5"
+                stroke-linecap="round" opacity=".4"/>
+        `;
+
+        // Флажок
+        if (id === "flag") return `
+            <path d="M0 0 L0 -125"
+                stroke="#c9a96c" stroke-width="3"/>
+            <path d="M2 -125 Q25 -115 52 -120 L48 -90 Q24 -94 2 -83Z"
+                fill="#e94555" stroke="#a52b3b" stroke-width="1.5"/>
+        `;
+
         return "";
     },
 
@@ -831,7 +970,22 @@ const app = {
         `;
         document.getElementById('v-colorPicker').innerHTML = colorsHTML;
 
-        const garnishes = { lemon:"Лимон", lime:"Лайм", orange:"Апельсин", straw:"Трубочка", bamboo:"Бамбук", flag:"Флажок", oreo:"Oreo" };
+        const garnishes = {
+            lemon: "Лимон",
+            lime: "Лайм",
+            orange: "Апельсин",
+            apple: "Яблоко",
+            cherry: "Вишня",
+            pineapple: "Ананас",
+            cucumber: "Огурец",
+            grapefruit: "Грейпфрут",
+            olive: "Оливка",
+            straw: "Трубочка",
+            bamboo: "Бамбук",
+            flag: "Флажок",
+            oreo: "Oreo"
+        };
+
         document.getElementById('v-garnishPicker').innerHTML = Object.entries(garnishes).map(([id, name]) => {
             const has = this.tempVisual.garnishes.some(g => g.id === id);
             return `<button class="v-btn ${has ? 'active' : ''}" onclick="app.toggleGarnish('${id}')">${name}</button>`;
