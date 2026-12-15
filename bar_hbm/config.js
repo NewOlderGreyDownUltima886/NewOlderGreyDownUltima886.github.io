@@ -1,41 +1,41 @@
 // config.js
 const cocktailVisuals = {
-  "ttk_visual_americano": {
+  "americano": {
     "glass": "rocks",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_cappuccino-big": {
+  "cappuccino-big": {
     "glass": "halfhighball",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_prep-lemonade": {
+  "prep-lemonade": {
     "glass": "rocks",
     "color": "#eee9df",
     "garnishes": [],
     "ice": false,
     "foam": false
   },
-  "ttk_visual_cappuccino": {
+  "cappuccino": {
     "glass": "rocks",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_cranberry-tea": {
+  "cranberry-tea": {
     "glass": "rocks",
     "color": "#dca16c",
     "garnishes": [],
     "ice": false,
     "foam": false
   },
-  "ttk_visual_lemonade-05": {
+  "lemonade-05": {
     "glass": "halfhighball",
     "color": "#f6d15a",
     "garnishes": [
@@ -49,14 +49,14 @@ const cocktailVisuals = {
     "ice": true,
     "foam": false
   },
-  "ttk_visual_orange-cinnamon-tea": {
+  "orange-cinnamon-tea": {
     "glass": "rocks",
     "color": "#dca16c",
     "garnishes": [],
     "ice": false,
     "foam": false
   },
-  "ttk_visual_limoncello-hbm": {
+  "limoncello-hbm": {
     "glass": "halfhighball",
     "color": "#f6d15a",
     "garnishes": [
@@ -70,21 +70,21 @@ const cocktailVisuals = {
     "ice": true,
     "foam": false
   },
-  "ttk_visual_sea-buckthorn-tea": {
+  "sea-buckthorn-tea": {
     "glass": "rocks",
     "color": "#dca16c",
     "garnishes": [],
     "ice": false,
     "foam": false
   },
-  "ttk_visual_espresso": {
+  "espresso": {
     "glass": "rocks",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_mohito-hbm": {
+  "mohito-hbm": {
     "glass": "halfhighball",
     "color": "#8bdb70",
     "garnishes": [
@@ -98,7 +98,7 @@ const cocktailVisuals = {
     "ice": true,
     "foam": false
   },
-  "ttk_visual_pear-long": {
+  "pear-long": {
     "glass": "halfhighball",
     "color": "#dca16c",
     "garnishes": [
@@ -113,28 +113,28 @@ const cocktailVisuals = {
     "foam": false,
     "zoom": "100"
   },
-  "ttk_visual_latte": {
+  "latte": {
     "glass": "rocks",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_americano-big": {
+  "americano-big": {
     "glass": "halfhighball",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_james-sullivan": {
+  "james-sullivan": {
     "glass": "halfhighball",
     "color": "#eee9df",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_long-island-hbm": {
+  "long-island-hbm": {
     "glass": "halfhighball",
     "color": "#592b1c",
     "garnishes": [
@@ -148,7 +148,7 @@ const cocktailVisuals = {
     "ice": true,
     "foam": false
   },
-  "ttk_visual_mango-milk-fizz": {
+  "mango-milk-fizz": {
     "glass": "halfhighball",
     "color": "#eee9df",
     "garnishes": [
@@ -162,28 +162,28 @@ const cocktailVisuals = {
     "ice": true,
     "foam": false
   },
-  "ttk_visual_oreo-hbm": {
+  "oreo-hbm": {
     "glass": "halfhighball",
     "color": "#ffbb8a",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_blueberry-rabbit": {
+  "blueberry-rabbit": {
     "glass": "halfhighball",
     "color": "#592b1c",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_baskin-robbins": {
+  "baskin-robbins": {
     "glass": "halfhighball",
     "color": "#fd9eff",
     "garnishes": [],
     "ice": false,
     "foam": true
   },
-  "ttk_visual_mulled-wine": {
+  "mulled-wine": {
     "glass": "rocks",
     "color": "#dca16c",
     "garnishes": [
@@ -197,14 +197,14 @@ const cocktailVisuals = {
     "ice": false,
     "foam": false
   },
-  "ttk_visual_whiskey-cola-hbm": {
+  "whiskey-cola-hbm": {
     "glass": "halfhighball",
     "color": "#592b1c",
     "garnishes": [],
     "ice": true,
     "foam": false
   },
-  "ttk_visual_cola-syrup": {
+  "cola-syrup": {
     "glass": "halfhighball",
     "color": "#592b1c",
     "garnishes": [],
