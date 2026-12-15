@@ -1,3 +1,4 @@
+// config.js
 const cocktailVisuals = {
   "ttk_visual_americano": {
     "glass": "rocks",
