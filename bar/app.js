@@ -547,7 +547,6 @@ const app = {
                    style="cursor: move; pointer-events: all;">
                     ${this.getGarnishPath(item.id)}
                     <circle cx="20" cy="20" r="30" fill="transparent"/>
-                    <circle cx="20" cy="20" r="30" stroke="#9663ff" stroke-width="2" stroke-dasharray="4" fill="none" class="${isSelected ? '' : 'hidden'}"/>
                 </g>`;
             }).join('');
         }
